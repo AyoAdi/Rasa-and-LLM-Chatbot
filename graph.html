@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Rasa Core Visualisation</title>
+    <script src="https://dagrejs.github.io/project/dagre-d3/latest/dagre-d3.min.js"></script>
+    <script src="https://dagrejs.github.io/project/dagre/latest/dagre.min.js"></script>
+    <script src="https://d3js.org/d3.v4.js"></script>
+    <script src="https://dagrejs.github.io/project/graphlib-dot/v0.6.3/graphlib-dot.js"></script>
+</head>
+<body>
+<div id="errormsg" style="color: #b00"></div>
+<svg>
+    <style id="graph-style">
+        .node.invisible > rect {
+            display: none;
+        }
+
+        .node.start > rect {
+            fill: #7f7;
+            rx: 30;
+            ry: 18;
+        }
+
+        .node.end > rect {
+            fill: #f77;
+            rx: 30;
+            ry: 18;
+        }
+
+        .node:not(.active) > rect, .node:not(.active) > .label {
+            opacity: 0.4;
+        }
+
+        .edgePath:not(.active) path {
+            opacity: 0.4;
+        }
+
+        .node.ellipsis > rect {
+            fill: #CCC;
+        }
+
+        .node.intent > rect {
+            fill: #7ff;
+        }
+
+        .node.dashed > rect {
+            stroke-dasharray: 5;
+        }
+
+        text {
+            font-weight: 300;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serf, serif;
+            font-size: 14px;
+            color: #1f1d1d;
+        }
+
+        .node rect {
+            stroke: #444;
+            fill: #fff;
+            stroke-width: 1.5px;
+        }
+
+        .edgePath path {
+            stroke: #333;
+            stroke-width: 1.5px;
+        }
+
+        svg {
+            position: fixed;
+            top: 10px;
+            left: 0;
+            height: 100%;
+            width: 100%
+        }
+    </style>
+    <g></g>
+</svg>
+<script>
+
+  function serveGraph() {
+    let oldInputGraphValue;
+
+    const url = 'visualization.dot';
+    const refreshInterval = 500;
+
+    // trigger a refresh by fetching an updated graph
+    setInterval(function () {
+      fetch(url).then(r => r.text()).then(dot => {
+        document.getElementById('errormsg').innerHTML = '';
+        if (oldInputGraphValue === dot) return;
+
+        oldInputGraphValue = dot;
+        drawGraph(dot);
+      }).catch(err => {
+        document.getElementById('errormsg').innerHTML =
+          'Failed to update plot. (' + err.message + ')';
+      });
+    }, refreshInterval);
+  }
+
+  function drawGraph(graph) {
+    let g = graphlibDot.read(graph);
+    // Set margins, if not present
+    if (!g.graph().hasOwnProperty("marginx") &&
+      !g.graph().hasOwnProperty("marginy")) {
+      g.graph().marginx = 20;
+      g.graph().marginy = 20;
+    }
+    g.graph().transition = function (selection) {
+      return selection.transition().duration(300);
+    };
+    // Render the graph into svg g
+    d3.select("svg g").call(render, g);
+  }
+  // Set up zoom support
+  const svg = d3.select("svg"),
+    inner = d3.select("svg g"),
+    zoom = d3.zoom().on("zoom", function () {
+      inner.attr("transform", d3.event.transform);
+    });
+  svg.call(zoom);
+
+  // Create and configure the renderer
+  const render = dagreD3.render();
+
+  let isClient = false;
+  isClient = true;
+
+  if (isClient) {
+    // Mark all nodes and their edges as active
+    cssRules = document.getElementById('graph-style').sheet.cssRules;
+    cssRules[3].style.opacity = 1;
+    cssRules[4].style.opacity = 1;
+
+    let graph;
+    graph = `digraph  {
+0 [class="start active", fillcolor=green, fontsize=12, label=START, style=filled];
+"-1" [class=end, fillcolor=red, fontsize=12, label=END, style=filled];
+1 [class="", fontsize=12, label=action_get_sentiment];
+2 [class="", fontsize=12, label=action_respond_to_emotion];
+3 [class="", fontsize=12, label=action_provide_coping_mechanism];
+37 [class="", fontsize=12, label=action_handle_venting];
+38 [class="", fontsize=12, label=action_learn_more];
+39 [class="", fontsize=12, label=action_provide_mental_health_fact];
+40 [class="", fontsize=12, label=action_provide_sleep_tips];
+41 [class="", fontsize=12, label=utter_you_are_welcome];
+42 [class="", fontsize=12, label=action_respond_to_emotion];
+43 [class="", fontsize=12, label=action_handle_venting];
+44 [class="", fontsize=12, label="..."];
+45 [class="", fontsize=12, label=utter_neutral_response];
+47 [class="", fontsize=12, label=utter_about];
+49 [class="", fontsize=12, label=utter_skill];
+51 [class="", fontsize=12, label=utter_creation];
+53 [class="", fontsize=12, label=utter_name];
+55 [class="", fontsize=12, label=utter_worthless_response];
+57 [class="", fontsize=12, label=utter_casual_response];
+59 [class="", fontsize=12, label=utter_not_talking_response];
+61 [class="", fontsize=12, label=utter_done];
+62 [class="", fontsize=12, label=action_end_conversation];
+64 [class="", fontsize=12, label=utter_suicide];
+66 [class="", fontsize=12, label=utter_greet];
+68 [class="", fontsize=12, label=utter_hate_you];
+70 [class="", fontsize=12, label=utter_hate_me];
+72 [class="", fontsize=12, label=utter_joke];
+74 [class="", fontsize=12, label=utter_repeat_response];
+76 [class="", fontsize=12, label=utter_wrong_response];
+78 [class="", fontsize=12, label=utter_stupid_response];
+80 [class="", fontsize=12, label=utter_location];
+82 [class="", fontsize=12, label=utter_change_topic];
+84 [class="", fontsize=12, label=utter_ask];
+86 [class="", fontsize=12, label=utter_problem];
+88 [class="", fontsize=12, label=action_low_confidence];
+90 [class="", fontsize=12, label=utter_no_approach];
+94 [class="", fontsize=12, label=utter_user_agree_response];
+96 [class="", fontsize=12, label=utter_meditation_response];
+98 [class="", fontsize=12, label=utter_ask_meditation];
+99 [class="", fontsize=12, label=utter_user_meditation];
+101 [class="", fontsize=12, label=utter_pandora_useful];
+103 [class="", fontsize=12, label=utter_advice];
+107 [class="", fontsize=12, label=utter_not_mental_health_topic];
+109 [class="", fontsize=12, label=utter_happy_response];
+113 [class="", fontsize=12, label=action_provide_resources];
+119 [class="", fontsize=12, label=utter_morning];
+121 [class="", fontsize=12, label=utter_afternoon];
+123 [class="", fontsize=12, label=utter_evening];
+125 [class="", fontsize=12, label=utter_night];
+127 [class="", fontsize=12, label=utter_goodbye];
+129 [class="", fontsize=12, label=utter_no_response];
+130 [class=intent, fillcolor=lightblue, label="I'm not feeling too well", shape=rect, style=filled];
+131 [class=intent, fillcolor=lightblue, label="I have depression", shape=rect, style=filled];
+132 [class=intent, fillcolor=lightblue, label="I am so stressed", shape=rect, style=filled];
+133 [class=intent, fillcolor=lightblue, label="I can't calm down", shape=rect, style=filled];
+134 [class=intent, fillcolor=lightblue, label="Life feels overwhelming", shape=rect, style=filled];
+135 [class=intent, fillcolor=lightblue, label="Nobody cares about me", shape=rect, style=filled];
+136 [class=intent, fillcolor=lightblue, label="I feel betrayed", shape=rect, style=filled];
+137 [class=intent, fillcolor=lightblue, label="There's no point in trying anymore", shape=rect, style=filled];
+138 [class=intent, fillcolor=lightblue, label="I feel concerned about the project", shape=rect, style=filled];
+139 [class=intent, fillcolor=lightblue, label="I'm furious right now", shape=rect, style=filled];
+140 [class=intent, fillcolor=lightblue, label="I am scared for myself", shape=rect, style=filled];
+141 [class=intent, fillcolor=lightblue, label="Someone I know died", shape=rect, style=filled];
+142 [class=intent, fillcolor=lightblue, label="What do I do if I'm worried about my mental health?", shape=rect, style=filled];
+143 [class=intent, fillcolor=lightblue, label="I'm not sleeping well", shape=rect, style=filled];
+144 [class=intent, fillcolor=lightblue, label="That'll help", shape=rect, style=filled];
+145 [class=intent, fillcolor=lightblue, label="I'm interested in this topic", shape=rect, style=filled];
+146 [class=intent, fillcolor=lightblue, label="Thank you", shape=rect, style=filled];
+147 [class=intent, fillcolor=lightblue, label=No, shape=rect, style=filled];
+148 [class=intent, fillcolor=lightblue, label="nothing really", shape=rect, style=filled];
+149 [class=intent, fillcolor=lightblue, label="What is your name?", shape=rect, style=filled];
+150 [class=intent, fillcolor=lightblue, label="What are you capable of?", shape=rect, style=filled];
+151 [class=intent, fillcolor=lightblue, label="How were you created?", shape=rect, style=filled];
+152 [class=intent, fillcolor=lightblue, label="people call me", shape=rect, style=filled];
+153 [class=intent, fillcolor=lightblue, label="I'm a nobody", shape=rect, style=filled];
+154 [class=intent, fillcolor=lightblue, label="Interesting.", shape=rect, style=filled];
+155 [class=intent, fillcolor=lightblue, label="I'm not in the mood to talk", shape=rect, style=filled];
+156 [class=intent, fillcolor=lightblue, label="I don't have anything more to say", shape=rect, style=filled];
+157 [class=intent, fillcolor=lightblue, label="I'm thinking about ending my life", shape=rect, style=filled];
+158 [class=intent, fillcolor=lightblue, label=Hello, shape=rect, style=filled];
+159 [class=intent, fillcolor=lightblue, label="I don't like you", shape=rect, style=filled];
+160 [class=intent, fillcolor=lightblue, label="I know you hate me", shape=rect, style=filled];
+161 [class=intent, fillcolor=lightblue, label="Do you know any good jokes?", shape=rect, style=filled];
+162 [class=intent, fillcolor=lightblue, label="You mentioned that already", shape=rect, style=filled];
+163 [class=intent, fillcolor=lightblue, label="Wrong answer", shape=rect, style=filled];
+164 [class=intent, fillcolor=lightblue, label="You're an idiot", shape=rect, style=filled];
+165 [class=intent, fillcolor=lightblue, label="Where do you live?", shape=rect, style=filled];
+166 [class=intent, fillcolor=lightblue, label="Change the topic", shape=rect, style=filled];
+167 [class=intent, fillcolor=lightblue, label="I want to ask you something", shape=rect, style=filled];
+168 [class=intent, fillcolor=lightblue, label="I need to tell you about a problem", shape=rect, style=filled];
+169 [class=intent, fillcolor=lightblue, label="/nlu_fallback", shape=rect, style=filled];
+170 [class=intent, fillcolor=lightblue, label="I guess or I guess not", shape=rect, style=filled];
+171 [class=intent, fillcolor=lightblue, label="I'm interested in this topic", shape=rect, style=filled];
+172 [class=intent, fillcolor=lightblue, label="I totally agree", shape=rect, style=filled];
+173 [class=intent, fillcolor=lightblue, label="I want to meditate", shape=rect, style=filled];
+174 [class=intent, fillcolor=lightblue, label="I found Pandora really helpful", shape=rect, style=filled];
+175 [class=intent, fillcolor=lightblue, label="What do you think I should do?", shape=rect, style=filled];
+176 [class=intent, fillcolor=lightblue, label="Can you provide me some coping mechanisms?", shape=rect, style=filled];
+177 [class=intent, fillcolor=lightblue, label="/out_of_scope", shape=rect, style=filled];
+178 [class=intent, fillcolor=lightblue, label="This is wonderful", shape=rect, style=filled];
+179 [class=intent, fillcolor=lightblue, label="What is mental health?", shape=rect, style=filled];
+180 [class=intent, fillcolor=lightblue, label="Can you assist me?", shape=rect, style=filled];
+181 [class=intent, fillcolor=lightblue, label="I hope you have a great morning", shape=rect, style=filled];
+182 [class=intent, fillcolor=lightblue, label="How's your afternoon?", shape=rect, style=filled];
+183 [class=intent, fillcolor=lightblue, label="Hey, good evening", shape=rect, style=filled];
+184 [class=intent, fillcolor=lightblue, label="Have a good night", shape=rect, style=filled];
+185 [class=intent, fillcolor=lightblue, label=Bye, shape=rect, style=filled];
+186 [class=intent, fillcolor=lightblue, label="I'm speechless", shape=rect, style=filled];
+187 [class=intent, fillcolor=lightblue, label="I’m doing meditation right now", shape=rect, style=filled];
+0 -> 37  [class="", key=NONE, label=""];
+0 -> 42  [class="", key=NONE, label=""];
+0 -> 44  [class="", key=NONE, label=""];
+0 -> 130  [class="", key=0];
+0 -> 131  [class="", key=0];
+0 -> 132  [class="", key=0];
+0 -> 133  [class="", key=0];
+0 -> 134  [class="", key=0];
+0 -> 135  [class="", key=0];
+0 -> 136  [class="", key=0];
+0 -> 137  [class="", key=0];
+0 -> 138  [class="", key=0];
+0 -> 139  [class="", key=0];
+0 -> 140  [class="", key=0];
+0 -> 141  [class="", key=0];
+0 -> 142  [class="", key=0];
+0 -> 143  [class="", key=0];
+1 -> 2  [class="", key=NONE, label=""];
+2 -> 144  [class="", key=0];
+3 -> "-1"  [class="", key=NONE, label=""];
+37 -> 145  [class="", key=0];
+38 -> "-1"  [class="", key=NONE, label=""];
+39 -> "-1"  [class="", key=NONE, label=""];
+40 -> 146  [class="", key=0];
+41 -> "-1"  [class="", key=NONE, label=""];
+42 -> 147  [class="", key=0];
+43 -> "-1"  [class="", key=NONE, label=""];
+44 -> 98  [class="", key=NONE, label=""];
+44 -> 43  [class="", key=NONE, label=""];
+44 -> 148  [class="", key=0];
+44 -> 149  [class="", key=0];
+44 -> 150  [class="", key=0];
+44 -> 151  [class="", key=0];
+44 -> 152  [class="", key=0];
+44 -> 153  [class="", key=0];
+44 -> 154  [class="", key=0];
+44 -> 155  [class="", key=0];
+44 -> 156  [class="", key=0];
+44 -> 157  [class="", key=0];
+44 -> 158  [class="", key=0];
+44 -> 159  [class="", key=0];
+44 -> 160  [class="", key=0];
+44 -> 161  [class="", key=0];
+44 -> 162  [class="", key=0];
+44 -> 163  [class="", key=0];
+44 -> 164  [class="", key=0];
+44 -> 165  [class="", key=0];
+44 -> 166  [class="", key=0];
+44 -> 167  [class="", key=0];
+44 -> 168  [class="", key=0];
+44 -> 169  [class="", key=0];
+44 -> 170  [class="", key=0];
+44 -> 171  [class="", key=0];
+44 -> 172  [class="", key=0];
+44 -> 173  [class="", key=0];
+44 -> 174  [class="", key=0];
+44 -> 175  [class="", key=0];
+44 -> 176  [class="", key=0];
+44 -> 177  [class="", key=0];
+44 -> 178  [class="", key=0];
+44 -> 179  [class="", key=0];
+44 -> 180  [class="", key=0];
+44 -> 181  [class="", key=0];
+44 -> 182  [class="", key=0];
+44 -> 183  [class="", key=0];
+44 -> 184  [class="", key=0];
+44 -> 185  [class="", key=0];
+44 -> 186  [class="", key=0];
+45 -> "-1"  [class="", key=NONE, label=""];
+47 -> "-1"  [class="", key=NONE, label=""];
+49 -> "-1"  [class="", key=NONE, label=""];
+51 -> "-1"  [class="", key=NONE, label=""];
+53 -> "-1"  [class="", key=NONE, label=""];
+55 -> "-1"  [class="", key=NONE, label=""];
+57 -> "-1"  [class="", key=NONE, label=""];
+59 -> "-1"  [class="", key=NONE, label=""];
+61 -> 62  [class="", key=NONE, label=""];
+62 -> "-1"  [class="", key=NONE, label=""];
+64 -> "-1"  [class="", key=NONE, label=""];
+66 -> "-1"  [class="", key=NONE, label=""];
+68 -> "-1"  [class="", key=NONE, label=""];
+70 -> "-1"  [class="", key=NONE, label=""];
+72 -> "-1"  [class="", key=NONE, label=""];
+74 -> "-1"  [class="", key=NONE, label=""];
+76 -> "-1"  [class="", key=NONE, label=""];
+78 -> "-1"  [class="", key=NONE, label=""];
+80 -> "-1"  [class="", key=NONE, label=""];
+82 -> "-1"  [class="", key=NONE, label=""];
+84 -> "-1"  [class="", key=NONE, label=""];
+86 -> "-1"  [class="", key=NONE, label=""];
+88 -> "-1"  [class="", key=NONE, label=""];
+90 -> "-1"  [class="", key=NONE, label=""];
+94 -> "-1"  [class="", key=NONE, label=""];
+96 -> "-1"  [class="", key=NONE, label=""];
+98 -> 187  [class="", key=0];
+99 -> "-1"  [class="", key=NONE, label=""];
+101 -> "-1"  [class="", key=NONE, label=""];
+103 -> "-1"  [class="", key=NONE, label=""];
+107 -> "-1"  [class="", key=NONE, label=""];
+109 -> "-1"  [class="", key=NONE, label=""];
+113 -> "-1"  [class="", key=NONE, label=""];
+119 -> "-1"  [class="", key=NONE, label=""];
+121 -> "-1"  [class="", key=NONE, label=""];
+123 -> "-1"  [class="", key=NONE, label=""];
+125 -> "-1"  [class="", key=NONE, label=""];
+127 -> "-1"  [class="", key=NONE, label=""];
+129 -> "-1"  [class="", key=NONE, label=""];
+130 -> 1  [class="", key=0];
+131 -> 1  [class="", key=0];
+132 -> 1  [class="", key=0];
+133 -> 1  [class="", key=0];
+134 -> 1  [class="", key=0];
+135 -> 1  [class="", key=0];
+136 -> 1  [class="", key=0];
+137 -> 1  [class="", key=0];
+138 -> 1  [class="", key=0];
+139 -> 1  [class="", key=0];
+140 -> 1  [class="", key=0];
+141 -> 1  [class="", key=0];
+142 -> 39  [class="", key=0];
+143 -> 40  [class="", key=0];
+144 -> 3  [class="", key=0];
+145 -> 38  [class="", key=0];
+146 -> 41  [class="", key=0];
+147 -> 43  [class="", key=0];
+148 -> 45  [class="", key=0];
+149 -> 47  [class="", key=0];
+150 -> 49  [class="", key=0];
+151 -> 51  [class="", key=0];
+152 -> 53  [class="", key=0];
+153 -> 55  [class="", key=0];
+154 -> 57  [class="", key=0];
+155 -> 59  [class="", key=0];
+156 -> 61  [class="", key=0];
+157 -> 64  [class="", key=0];
+158 -> 66  [class="", key=0];
+159 -> 68  [class="", key=0];
+160 -> 70  [class="", key=0];
+161 -> 72  [class="", key=0];
+162 -> 74  [class="", key=0];
+163 -> 76  [class="", key=0];
+164 -> 78  [class="", key=0];
+165 -> 80  [class="", key=0];
+166 -> 82  [class="", key=0];
+167 -> 84  [class="", key=0];
+168 -> 86  [class="", key=0];
+169 -> 88  [class="", key=0];
+170 -> 90  [class="", key=0];
+171 -> 38  [class="", key=0];
+172 -> 94  [class="", key=0];
+173 -> 96  [class="", key=0];
+174 -> 101  [class="", key=0];
+175 -> 103  [class="", key=0];
+176 -> 3  [class="", key=0];
+177 -> 107  [class="", key=0];
+178 -> 109  [class="", key=0];
+179 -> 39  [class="", key=0];
+180 -> 113  [class="", key=0];
+181 -> 119  [class="", key=0];
+182 -> 121  [class="", key=0];
+183 -> 123  [class="", key=0];
+184 -> 125  [class="", key=0];
+185 -> 127  [class="", key=0];
+186 -> 129  [class="", key=0];
+187 -> 99  [class="", key=0];
+}
+`;
+    drawGraph(graph);
+  } else {
+    serveGraph();
+  }
+
+
+</script>
+</body>
+</html>

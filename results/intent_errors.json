@@ -1,0 +1,28 @@
+[
+  {
+    "text": "Sounds good.",
+    "intent": "casual",
+    "intent_prediction": {
+      "name": "affirm",
+      "confidence": 0.7063688039779663
+    }
+  },
+  {
+    "text": "Alright.",
+    "intent": "casual",
+    "intent_prediction": {
+      "name": "affirm",
+      "confidence": 0.49984443187713623
+    }
+  },
+  {
+    "text": "Let's do some meditation",
+    "intent": "meditation",
+    "intent_prediction": {
+      "name": "user-meditation",
+      "confidence": 0.5251835584640503
+    }
+  }
+]
+
+

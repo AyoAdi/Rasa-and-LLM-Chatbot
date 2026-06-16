@@ -1,0 +1,82 @@
+version: "3.1"
+
+stories:
+
+- story: universal emotional support loop
+  steps:
+  - or:
+    - intent: sad
+    - intent: depressed
+    - intent: stressed
+    - intent: anxious
+    - intent: overwhelmed
+    - intent: lonely
+    - intent: hurt
+    - intent: hopeless
+    - intent: worried
+    - intent: angry
+    - intent: scared
+    - intent: death
+  - action: action_get_sentiment
+  - action: action_respond_to_emotion
+  - intent: affirm
+  - action: action_provide_coping_mechanism
+
+
+#- story: universal venting/rant loop
+#  steps:
+#  - or:
+#    - intent: sad
+#    - intent: depressed
+#    - intent: stressed
+#    - intent: anxious
+#    - intent: overwhelmed
+#    - intent: lonely
+#    - intent: hurt
+#    - intent: hopeless
+#    - intent: worried
+#    - intent: angry
+#    - intent: scared
+#    - intent: death
+#  - action: action_get_sentiment
+#  - action: action_provide_coping_mechanism
+#  - intent: deny
+#  - action: utter_listen_only
+#  - action: action_low_confidence
+#  - action: action_handle_venting
+#  - intent: done
+#  - action: utter_done
+#  - action: action_end_conversation
+
+- story: user asks to learn more after ranting
+  steps:
+  - action: action_handle_venting
+  - intent: learn-more
+  - action: action_learn_more
+
+- story: explain mental health topics
+  steps:
+  - intent: ask_about_mental_health
+  - action: action_provide_mental_health_fact
+
+- story: help with sleep
+  steps:
+  - intent: sleep
+  - action: action_provide_sleep_tips
+  - intent: thanks
+  - action: utter_you_are_welcome
+
+#- story: providing resources
+#  steps:
+#  - intent: help
+#  - action: action_provide_resources
+#  - intent: thanks
+#  - action: utter_you_are_welcome
+
+- story: transition to venting
+  steps:
+  - action: action_respond_to_emotion
+  - intent: deny
+  - action: action_handle_venting
+  - slot_was_set:
+    - is_venting: true

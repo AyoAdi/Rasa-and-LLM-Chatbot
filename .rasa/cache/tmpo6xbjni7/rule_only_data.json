@@ -1,0 +1,6 @@
+{
+  "rule_only_slots": [
+    "is_venting"
+  ],
+  "rule_only_loops": []
+}
